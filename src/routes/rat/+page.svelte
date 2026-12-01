@@ -10,6 +10,26 @@
 	let rpfVisible: boolean = false;
 	let accOn: boolean = false;
 
+	const hexColorRegex = /#[0-9a-fA-F]{6}/;
+
+	const toggleAcc = () => {
+		accOn = !accOn;
+		if (accOn)
+			accIntervalId = setInterval(() => {
+				if (engine) {
+					if (engine.speed < 0) {
+						engine.speed--;
+					} else {
+						engine.speed++;
+					}
+				}
+			}, 1000);
+		else {
+			clearInterval(accIntervalId);
+			accIntervalId = undefined;
+		}
+	};
+
 	onMount(() => {
 		const canvas = document.getElementById('cvs') as HTMLCanvasElement;
 		// Canvas size
@@ -19,14 +39,47 @@
 		canvas.width = resolution.width;
 		canvas.height = resolution.height;
 
+		const init = { speed: 240, color: '#664445', axis: { x: false, y: true, z: false } };
+
+		const params = new URLSearchParams(location.search);
+		/**
+		 * To enable param options:
+		 * - Color: `color=%23ffffff` ('#' must be uri encoded)
+		 * - Speed: `speed=-240`
+		 * - Axis rotation: `axis=xyz` (when parameter present only selected axes x|y|z will rotate)
+		 * - Acceleration: `acc` (enabled when present)
+		 * - Rpf visibility: `rpf` (visible when present)
+		 */
+		try {
+			const newSpeed = Number.parseInt(params.get('speed') ?? init.speed.toString());
+			if (!Number.isSafeInteger(newSpeed)) throw TypeError();
+			init.speed = newSpeed;
+		} catch {
+			console.error('Invalid speed parameter');
+		}
+		{
+			const newColor = params.get('color');
+			if (newColor)
+				if (hexColorRegex.test(newColor)) init.color = newColor;
+				else console.error('Invalid color parameter');
+			const newAxis = params.get('axis');
+			if (newAxis) {
+				init.axis.x = newAxis.includes('x');
+				init.axis.y = newAxis.includes('y');
+				init.axis.z = newAxis.includes('z');
+			}
+			if (params.has('acc')) toggleAcc();
+			if (params.has('rpf')) rpfVisible = true;
+		}
+
 		engine = new ObjectsShowcase(canvas);
-		engine.rotate = { x: false, y: true, z: false };
-		engine.speed = 240;
+		engine.rotate = { ...init.axis };
+		engine.speed = init.speed;
 
 		engine.onready = async (eng) => {
 			await eng.shapeController.loadType('rat');
 			eng.shapeController.setSize(resolution.width / 4);
-			eng.shapeController.setColor('#664445');
+			eng.shapeController.setColor(init.color);
 			eng.shapeController.setOrigin({ x: 0, y: -0.5, z: 10 });
 			eng.run();
 			loading = false;
@@ -36,7 +89,12 @@
 		};
 
 		window.setSpeed = (s: number) => {
-			if (engine) engine.speed = s;
+			if (!engine) return;
+			if (typeof s !== 'number' || !Number.isSafeInteger(s)) {
+				console.error('Invalid integer provided.');
+				return;
+			}
+			engine.speed = s;
 		};
 		window.getSpeed = () => engine?.speed;
 
@@ -62,7 +120,7 @@
 		};
 
 		window.getAxis = () => {
-			if (!engine) return '';
+			if (!engine) return undefined;
 			let ret = '';
 
 			if (engine.rotate.x) ret += 'x';
@@ -78,13 +136,15 @@
 		};
 
 		window.setColor = (s: string) => {
-		if (!engine) return;
-			if(typeof s !== 'string' || s.length !==7 || !/#[0-9a-fA-F]{6}/.test(s)) {
+			if (!engine) return;
+			if (typeof s !== 'string' || !hexColorRegex.test(s)) {
 				console.error('Please input a valid hex color with # at the begining');
 				return;
 			}
 			engine.shapeController.setColor(s);
 		};
+
+		window.getColor = () => engine?.shapeController.getColor();
 	});
 
 	onDestroy(() => {
@@ -102,23 +162,7 @@
 <svelte:window
 	onkeydown={(e) => {
 		if (e.key === 's') rpfVisible = !rpfVisible;
-		else if (e.key === 'a') {
-			accOn = !accOn;
-			if (accOn)
-				accIntervalId = setInterval(() => {
-					if (engine) {
-						if (engine.speed < 0) {
-							engine.speed--;
-						} else {
-							engine.speed++;
-						}
-					}
-				}, 1000);
-			else {
-				clearInterval(accIntervalId);
-				accIntervalId = undefined;
-			}
-		}
+		else if (e.key === 'a') toggleAcc();
 	}}
 />
 

@@ -86,6 +86,9 @@ export class ObjectsShowcase extends Engine {
 		setColor: (hex: string): void => {
 			this.shp.setColor(hex);
 		},
+		getColor: (): string => {
+			return this.shp.colorObj.hex;
+		},
 		setRotation: (rotation: { x: number; y: number; z: number }): void => {
 			this.shp.rotation = rotation;
 			if (this.shp.rotation.x >= 360 || this.shp.rotation.x <= -360) this.shp.rotation.x %= 360;
