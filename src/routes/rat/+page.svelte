@@ -9,6 +9,7 @@
 	let accIntervalId: NodeJS.Timeout | undefined;
 	let rpfVisible: boolean = false;
 	let accOn: boolean = false;
+	let headerText: string = 'Horizontally spinning';
 
 	const hexColorRegex = /#[0-9a-fA-F]{6}/;
 
@@ -39,7 +40,11 @@
 		canvas.width = resolution.width;
 		canvas.height = resolution.height;
 
-		const init = { speed: 240, color: '#664445', axis: { x: false, y: true, z: false } };
+		const init = {
+			speed: 240,
+			color: '#664445',
+			axis: { x: false, y: true, z: false }
+		};
 
 		const params = new URLSearchParams(location.search);
 		/**
@@ -49,6 +54,7 @@
 		 * - Axis rotation: `axis=xyz` (when parameter present only selected axes x|y|z will rotate)
 		 * - Acceleration: `acc` (enabled when present)
 		 * - Rpf visibility: `rpf` (visible when present)
+		 * - Header text: `text`
 		 */
 		try {
 			const newSpeed = Number.parseInt(params.get('speed') ?? init.speed.toString());
@@ -68,6 +74,7 @@
 				init.axis.y = newAxis.includes('y');
 				init.axis.z = newAxis.includes('z');
 			}
+			headerText = params.get('text') ?? headerText;
 			if (params.has('acc')) toggleAcc();
 			if (params.has('rpf')) rpfVisible = true;
 		}
@@ -170,7 +177,7 @@
 	<title>Renderer3D | Rat</title>
 </svelte:head>
 
-<h1 id="rath">Horizontally spinning rat</h1>
+<h1 id="rath">{headerText} rat</h1>
 
 <span class={`rps ${rpfVisible ? '' : 'hidden'} ${accOn ? 'acc' : ''}`}
 	>{((engine?.speed ?? 240) / 360).toFixed(2)} rps</span
@@ -203,6 +210,15 @@
 		font-family: sans-serif;
 		font-weight: normal;
 		margin: 0;
+		text-overflow: ellipsis;
+		word-wrap: break-word;
+		overflow: hidden;
+		@supports (line-clamp: 2) {
+			line-clamp: 2;
+		}
+		@supports not (line-clamp: 2) {
+			max-height: 17vh;
+		}
 	}
 	.hidden {
 		display: none;

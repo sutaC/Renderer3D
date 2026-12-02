@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Engine, type Options } from '#lib/EngineUtils/Engine';
+	import { Engine, type Options } from '#lib/EngineUtils/Engine.ts';
 	import Header from '#lib/comonents/Header.svelte';
 	import Footer from '#lib/comonents/Footer.svelte';
 	import Button from '#lib/comonents/Button.svelte';
