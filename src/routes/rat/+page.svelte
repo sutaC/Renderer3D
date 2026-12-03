@@ -7,8 +7,10 @@
 	let engine: ObjectsShowcase | undefined = undefined;
 	let loading: boolean = true;
 	let accIntervalId: NodeJS.Timeout | undefined;
+	let rainbowIntervalId: NodeJS.Timeout | undefined;
 	let rpfVisible: boolean = false;
 	let accOn: boolean = false;
+	let rainbowOn: boolean = false;
 	let headerText: string = 'Horizontally spinning';
 
 	const hexColorRegex = /#[0-9a-fA-F]{6}/;
@@ -29,7 +31,57 @@
 			clearInterval(accIntervalId);
 			accIntervalId = undefined;
 		}
-	};
+        };
+
+        const toggleRainbow = () => {
+		rainbowOn = !rainbowOn;
+		if (rainbowOn)
+		        rainbowIntervalId = setInterval(() => {
+                        if(engine){
+		                let [r,g,b] = hexToRGB(engine?.shapeController.getColor())
+		                let [h,s,v] = rgbToHSV(r,g,b);
+		                h+=3;
+		                [r,g,b] = hsvToRGB(h,s,v);
+		                engine.shapeController.setColor(rgbToHex(r,g,b));
+                      }
+			}, 100);
+		else {
+			clearInterval(rainbowIntervalId);
+			rainbowIntervalId = undefined;
+		}
+        };
+
+	const hexToRGB = (hex:string) => {
+	        let result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                return result ? [
+		        parseInt(result[1], 16),
+		        parseInt(result[2], 16),
+		        parseInt(result[3], 16)
+                ] : null;
+        };
+
+        const componentToHex = (c:number) => {
+	        let hex = c.toString(16);
+                return hex.length == 1 ? "0" + hex : hex;
+        };
+
+	const rgbToHex = (r:number ,g:number ,b:number) => {
+	        return "#" + componentToHex(r) + componentToHex(g) + componentToHex(b);
+        };
+
+        const rgbToHSV = (r:number, g:number, b:number) => {
+	          r /= 255;
+	          g /= 255;
+	          b /= 255;
+	          let v=Math.max(r,g,b), c=v-Math.min(r,g,b);
+                  let h= c && ((v==r) ? (g-b)/c : ((v==g) ? 2+(b-r)/c : 4+(r-g)/c)); 
+                  return [60*(h<0?h+6:h), v&&c/v, v];
+        };
+
+        const hsvToRGB = (h:number, s:number, v:number) => {
+	          let f= (n,k=(n+h/60)%6) => Math.round((v - v*s*Math.max( Math.min(k,4-k,1), 0))*255);
+                  return [f(5),f(3),f(1)];
+        };
 
 	onMount(() => {
 		const canvas = document.getElementById('cvs') as HTMLCanvasElement;
@@ -55,6 +107,7 @@
 		 * - Acceleration: `acc` (enabled when present)
 		 * - Rpf visibility: `rpf` (visible when present)
 		 * - Header text: `text`
+		 * - Rainbow: `rainbow` (enabled when present)
 		 */
 		try {
 			const newSpeed = Number.parseInt(params.get('speed') ?? init.speed.toString());
@@ -68,6 +121,8 @@
 			if (newColor)
 				if (hexColorRegex.test(newColor)) init.color = newColor;
 				else console.error('Invalid color parameter');
+			else if (params.has('rainbow'))
+			        init.color = '#44ccff';
 			const newAxis = params.get('axis');
 			if (newAxis) {
 				init.axis.x = newAxis.includes('x');
@@ -77,6 +132,7 @@
 			headerText = params.get('text') ?? headerText;
 			if (params.has('acc')) toggleAcc();
 			if (params.has('rpf')) rpfVisible = true;
+			if (params.has('rainbow')) toggleRainbow();
 		}
 
 		engine = new ObjectsShowcase(canvas);
@@ -170,6 +226,7 @@
 	onkeydown={(e) => {
 		if (e.key === 's') rpfVisible = !rpfVisible;
 		else if (e.key === 'a') toggleAcc();
+	        else if (e.key === 'r') toggleRainbow();
 	}}
 />
 
