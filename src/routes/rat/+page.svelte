@@ -7,12 +7,12 @@
 	let engine: ObjectsShowcase | undefined = undefined;
 	let loading: boolean = true;
 	let accIntervalId: NodeJS.Timeout | undefined;
-        let rainbowIntervalId: NodeJS.Timeout | undefined;
-        let bouncingIntervalId: NodeJS.Timeout | undefined;
+	let rainbowIntervalId: NodeJS.Timeout | undefined;
+	let bouncingIntervalId: NodeJS.Timeout | undefined;
 	let rpfVisible: boolean = false;
 	let accOn: boolean = false;
-        let rainbowOn: boolean = false;
-        let bouncingOn: boolean = false;
+	let rainbowOn: boolean = false;
+	let bouncingOn: boolean = false;
 	let headerText: string = 'Horizontally spinning';
 
 	const hexColorRegex = /#[0-9a-fA-F]{6}/;
@@ -33,43 +33,42 @@
 			clearInterval(accIntervalId);
 			accIntervalId = undefined;
 		}
-        };
+	};
 
-        const toggleRainbow = () => {
+	const toggleRainbow = () => {
 		rainbowOn = !rainbowOn;
 		if (rainbowOn)
-		        rainbowIntervalId = setInterval(() => {
-                        if(engine){
+			rainbowIntervalId = setInterval(() => {
+				if (engine) {
 					let [h, s, v] = hexToHSV(engine.shapeController.getColor());
 					h += 3;
 					engine.shapeController.setColor(hsvToRGB(h, s, v));
-                      }
+				}
 			}, 100);
 		else {
 			clearInterval(rainbowIntervalId);
 			rainbowIntervalId = undefined;
 		}
-        };
+	};
 
-        const toggleBouncing = () => {
+	const toggleBouncing = () => {
 		bouncingOn = !bouncingOn;
-	        if (bouncingOn){
-	                let timer = 0;
-		        bouncingIntervalId = setInterval(() => {
-                        if(engine){
-			  timer += 0.125;
-			  let x = 1.0-Math.sin(timer)/4.0;
-			  let y = Math.sin(timer)/2.0+1.0;
-			  let z = x;
-			  engine.shapeController.setScale({x,y,z});
-                      }
+		if (bouncingOn) {
+			let timer = 0;
+			bouncingIntervalId = setInterval(() => {
+				if (engine) {
+					timer += 0.125;
+					let x = 1.0 - Math.sin(timer) / 4.0;
+					let y = Math.sin(timer) / 2.0 + 1.0;
+					let z = x;
+					engine.shapeController.setScale({ x, y, z });
+				}
 			}, 10);
-	        }
-		else {
+		} else {
 			clearInterval(bouncingIntervalId);
 			bouncingIntervalId = undefined;
 		}
-        };
+	};
 
 	const hexToHSV = (hex: string) => {
 		const r = parseInt(hex.substring(1, 3), 16) / 255,
@@ -131,8 +130,7 @@
 			if (newColor)
 				if (hexColorRegex.test(newColor)) init.color = newColor;
 				else console.error('Invalid color parameter');
-			else if (params.has('rainbow'))
-			        init.color = '#44ccff';
+			else if (params.has('rainbow')) init.color = '#44ccff';
 			const newAxis = params.get('axis');
 			if (newAxis) {
 				init.axis.x = newAxis.includes('x');
@@ -142,8 +140,8 @@
 			headerText = params.get('text') ?? headerText;
 			if (params.has('acc')) toggleAcc();
 			if (params.has('rpf')) rpfVisible = true;
-		        if (params.has('rainbow')) toggleRainbow();
-		        if (params.has('bouncing')) toggleBouncing();
+			if (params.has('rainbow')) toggleRainbow();
+			if (params.has('bouncing')) toggleBouncing();
 		}
 
 		engine = new ObjectsShowcase(canvas);
@@ -154,7 +152,7 @@
 			await eng.shapeController.loadType('rat');
 			eng.shapeController.setSize(resolution.width / 4);
 			eng.shapeController.setColor(init.color);
-		        eng.shapeController.setOrigin({ x: 0, y: -0.5, z: 10 });
+			eng.shapeController.setOrigin({ x: 0, y: -0.5, z: 10 });
 			eng.run();
 			loading = false;
 		};
@@ -237,7 +235,8 @@
 	onkeydown={(e) => {
 		if (e.key === 's') rpfVisible = !rpfVisible;
 		else if (e.key === 'a') toggleAcc();
-	        else if (e.key === 'r') toggleRainbow();
+		else if (e.key === 'r') toggleRainbow();
+		else if (e.key === 'b') toggleBouncing();
 	}}
 />
 

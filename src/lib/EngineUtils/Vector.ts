@@ -336,12 +336,12 @@ export function matrixTranslaton(translation: Vector): Matrix {
  * @returns Scale matrix
  */
 export function matrixScale(scale: Vector): Matrix {
-  return [
-    [scale.x,0,0,0],
-    [0,scale.y,0,0],
-    [0,0,scale.z,0],
-    [0,0,0,1]
-  ];
+	return [
+		[scale.x, 0, 0, 0],
+		[0, scale.y, 0, 0],
+		[0, 0, scale.z, 0],
+		[0, 0, 0, 1]
+	];
 }
 
 /**

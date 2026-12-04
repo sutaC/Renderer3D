@@ -80,12 +80,12 @@ export class ObjectsShowcase extends Engine {
 			}
 			this.shp.size = size;
 		},
-	        setScale: (scale: { x: number; y: number; z: number }): void => {
-	                this.shp.scale = scale;
-	        },
-	        getScale: (): { x: number; y: number; z: number} => {
-	                return this.shp.scale;
-	        },
+		setScale: (scale: { x: number; y: number; z: number }): void => {
+			this.shp.scale = scale;
+		},
+		getScale: (): { x: number; y: number; z: number } => {
+			return this.shp.scale;
+		},
 		setOrigin: (origin: { x: number; y: number; z: number }): void => {
 			this.shp.origin = origin;
 		},
