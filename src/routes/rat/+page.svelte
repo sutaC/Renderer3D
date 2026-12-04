@@ -8,7 +8,7 @@
 	let loading: boolean = true;
 	let accIntervalId: NodeJS.Timeout | undefined;
         let rainbowIntervalId: NodeJS.Timeout | undefined;
-        let bouncingIntervalId: NodeJs.Timeout | undefined;
+        let bouncingIntervalId: NodeJS.Timeout | undefined;
 	let rpfVisible: boolean = false;
 	let accOn: boolean = false;
         let rainbowOn: boolean = false;
