@@ -7,10 +7,12 @@
 	let engine: ObjectsShowcase | undefined = undefined;
 	let loading: boolean = true;
 	let accIntervalId: NodeJS.Timeout | undefined;
-	let rainbowIntervalId: NodeJS.Timeout | undefined;
+        let rainbowIntervalId: NodeJS.Timeout | undefined;
+        let bouncingIntervalId: NodeJS.Timeout | undefined;
 	let rpfVisible: boolean = false;
 	let accOn: boolean = false;
-	let rainbowOn: boolean = false;
+        let rainbowOn: boolean = false;
+        let bouncingOn: boolean = false;
 	let headerText: string = 'Horizontally spinning';
 
 	const hexColorRegex = /#[0-9a-fA-F]{6}/;
@@ -46,6 +48,26 @@
 		else {
 			clearInterval(rainbowIntervalId);
 			rainbowIntervalId = undefined;
+		}
+        };
+
+        const toggleBouncing = () => {
+		bouncingOn = !bouncingOn;
+	        if (bouncingOn){
+	                let timer = 0;
+		        bouncingIntervalId = setInterval(() => {
+                        if(engine){
+			  timer += 0.125;
+			  let x = 1.0-Math.sin(timer)/4.0;
+			  let y = Math.sin(timer)/2.0+1.0;
+			  let z = x;
+			  engine.shapeController.setScale({x,y,z});
+                      }
+			}, 10);
+	        }
+		else {
+			clearInterval(bouncingIntervalId);
+			bouncingIntervalId = undefined;
 		}
         };
 
@@ -95,6 +117,7 @@
 		 * - Rpf visibility: `rpf` (visible when present)
 		 * - Header text: `text`
 		 * - Rainbow: `rainbow` (enabled when present)
+		 * - Bouncing: 'bouncing' (enabled when present)
 		 */
 		try {
 			const newSpeed = Number.parseInt(params.get('speed') ?? init.speed.toString());
@@ -119,7 +142,8 @@
 			headerText = params.get('text') ?? headerText;
 			if (params.has('acc')) toggleAcc();
 			if (params.has('rpf')) rpfVisible = true;
-			if (params.has('rainbow')) toggleRainbow();
+		        if (params.has('rainbow')) toggleRainbow();
+		        if (params.has('bouncing')) toggleBouncing();
 		}
 
 		engine = new ObjectsShowcase(canvas);
@@ -130,7 +154,7 @@
 			await eng.shapeController.loadType('rat');
 			eng.shapeController.setSize(resolution.width / 4);
 			eng.shapeController.setColor(init.color);
-			eng.shapeController.setOrigin({ x: 0, y: -0.5, z: 10 });
+		        eng.shapeController.setOrigin({ x: 0, y: -0.5, z: 10 });
 			eng.run();
 			loading = false;
 		};
