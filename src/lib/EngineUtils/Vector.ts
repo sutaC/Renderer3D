@@ -331,6 +331,20 @@ export function matrixTranslaton(translation: Vector): Matrix {
 }
 
 /**
+ * Creates scale matrix
+ * @param scale Scale vector
+ * @returns Scale matrix
+ */
+export function matrixScale(scale: Vector): Matrix {
+  return [
+    [scale.x,0,0,0],
+    [0,scale.y,0,0],
+    [0,0,scale.z,0],
+    [0,0,0,1]
+  ];
+}
+
+/**
  * Returns rotation matrix at given angle
  * @param angle Angle at of rotation (in degrees)
  * @param axis Axis of rotation (x | y | z)

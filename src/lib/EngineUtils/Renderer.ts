@@ -193,8 +193,14 @@ export class Renderer {
 		const viewMatrix: Matrix = vec.matrixInverse(cameraMatrix);
 
 		// World matrix
-		let worldMatrix = vec.matrix();
-		// Rotation
+	        let worldMatrix = vec.matrix();
+	  
+	        worldMatrix = vec.matrixMatrixMultiply(
+	                worldMatrix,
+	                vec.matrixScale(vec.vector(shape.scale.x,shape.scale.y,shape.scale.z))
+	        );
+	  
+	        //Rotation
 		worldMatrix = vec.matrixMatrixMultiply(worldMatrix, vec.matrixRotation(shape.rotation.x, 'x'));
 		worldMatrix = vec.matrixMatrixMultiply(worldMatrix, vec.matrixRotation(shape.rotation.y, 'y'));
 		worldMatrix = vec.matrixMatrixMultiply(worldMatrix, vec.matrixRotation(shape.rotation.z, 'z'));

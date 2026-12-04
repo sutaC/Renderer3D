@@ -49,7 +49,11 @@ export class Shape {
 	 * Rotation of shape
 	 */
 	public rotation: { x: number; y: number; z: number } = { x: 0, y: 0, z: 0 };
-	/**
+        /**
+         * Scale of shape
+         */
+        public scale: {x:number,y:number,z:number} = {x:1,y:1,z:1};
+         /**
 	 * Size of shape
 	 */
 	public size: number = 100;
