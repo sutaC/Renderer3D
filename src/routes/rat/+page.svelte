@@ -6,69 +6,14 @@
 
 	let engine: ObjectsShowcase | undefined = undefined;
 	let loading: boolean = true;
-	let accIntervalId: NodeJS.Timeout | undefined;
-	let rainbowIntervalId: NodeJS.Timeout | undefined;
-	let bouncingIntervalId: NodeJS.Timeout | undefined;
-	let rpfVisible: boolean = false;
+	let rpsVisible: boolean = false;
 	let accOn: boolean = false;
 	let rainbowOn: boolean = false;
 	let bouncingOn: boolean = false;
 	let headerText: string = 'Horizontally spinning';
+	let rps: string = (240 / 360).toFixed(2);
 
 	const hexColorRegex = /#[0-9a-fA-F]{6}/;
-
-	const toggleAcc = () => {
-		accOn = !accOn;
-		if (accOn)
-			accIntervalId = setInterval(() => {
-				if (engine) {
-					if (engine.speed < 0) {
-						engine.speed--;
-					} else {
-						engine.speed++;
-					}
-				}
-			}, 1000);
-		else {
-			clearInterval(accIntervalId);
-			accIntervalId = undefined;
-		}
-	};
-
-	const toggleRainbow = () => {
-		rainbowOn = !rainbowOn;
-		if (rainbowOn)
-			rainbowIntervalId = setInterval(() => {
-				if (engine) {
-					let [h, s, v] = hexToHSV(engine.shapeController.getColor());
-					h += 3;
-					engine.shapeController.setColor(hsvToRGB(h, s, v));
-				}
-			}, 100);
-		else {
-			clearInterval(rainbowIntervalId);
-			rainbowIntervalId = undefined;
-		}
-	};
-
-	const toggleBouncing = () => {
-		bouncingOn = !bouncingOn;
-		if (bouncingOn) {
-			let timer = 0;
-			bouncingIntervalId = setInterval(() => {
-				if (engine) {
-					timer += 0.125;
-					let x = 1.0 - Math.sin(timer) / 4.0;
-					let y = Math.sin(timer) / 2.0 + 1.0;
-					let z = x;
-					engine.shapeController.setScale({ x, y, z });
-				}
-			}, 10);
-		} else {
-			clearInterval(bouncingIntervalId);
-			bouncingIntervalId = undefined;
-		}
-	};
 
 	const hexToHSV = (hex: string) => {
 		const r = parseInt(hex.substring(1, 3), 16) / 255,
@@ -92,14 +37,15 @@
 	};
 
 	onMount(() => {
+		// --- canvas ---
 		const canvas = document.getElementById('cvs') as HTMLCanvasElement;
-		// Canvas size
 		const resolution: { width: number; height: number } = JSON.parse(
 			localStorage.getItem('resolution') || '{"width":1280,"height":720}'
 		);
 		canvas.width = resolution.width;
 		canvas.height = resolution.height;
 
+		// --- params ---
 		const init = {
 			speed: 240,
 			color: '#664445',
@@ -113,7 +59,7 @@
 		 * - Speed: `speed=-240`
 		 * - Axis rotation: `axis=xyz` (when parameter present only selected axes x|y|z will rotate)
 		 * - Acceleration: `acc` (enabled when present)
-		 * - Rpf visibility: `rpf` (visible when present)
+		 * - Rps visibility: `rps` (visible when present)
 		 * - Header text: `text`
 		 * - Rainbow: `rainbow` (enabled when present)
 		 * - Bouncing: 'bouncing' (enabled when present)
@@ -138,12 +84,13 @@
 				init.axis.z = newAxis.includes('z');
 			}
 			headerText = params.get('text') ?? headerText;
-			if (params.has('acc')) toggleAcc();
-			if (params.has('rpf')) rpfVisible = true;
-			if (params.has('rainbow')) toggleRainbow();
-			if (params.has('bouncing')) toggleBouncing();
+			if (params.has('acc')) accOn = true;
+			if (params.has('rps')) rpsVisible = true;
+			if (params.has('rainbow')) rainbowOn = true;
+			if (params.has('bouncing')) bouncingOn = true;
 		}
 
+		// --- engine ---
 		engine = new ObjectsShowcase(canvas);
 		engine.rotate = { ...init.axis };
 		engine.speed = init.speed;
@@ -160,6 +107,40 @@
 			console.error('Error ocurred in engine workflow: ', error);
 		};
 
+		// Rainbow
+		const rainbowRate = 30;
+		engine.addUpdateListener((obj, dt) => {
+			if (!rainbowOn) return;
+			let [h, s, v] = hexToHSV(obj.shapeController.getColor());
+			h += rainbowRate * dt;
+			obj.shapeController.setColor(hsvToRGB(h, s, v));
+		});
+
+		// Bouncing
+		let timerBounce = 0;
+		const bounceRate = 12;
+		engine.addUpdateListener((obj, dt) => {
+			if (!bouncingOn) return;
+			timerBounce += dt * bounceRate;
+			let x = 1.0 - Math.sin(timerBounce) / 4.0;
+			let y = Math.sin(timerBounce) / 2.0 + 1.0;
+			let z = x;
+			obj.shapeController.setScale({ x, y, z });
+		});
+
+		// Acceleration
+		const accRate = 1;
+		engine.addUpdateListener((obj, dt) => {
+			if (!accOn) return;
+			if (obj.speed < 0) {
+				obj.speed -= accRate * dt;
+			} else {
+				obj.speed += accRate * dt;
+			}
+			rps = (obj.speed / 360).toFixed(2);
+		});
+
+		// --- window ---
 		window.setSpeed = (s: number) => {
 			if (!engine) return;
 			if (typeof s !== 'number' || !Number.isSafeInteger(s)) {
@@ -220,23 +201,16 @@
 	});
 
 	onDestroy(() => {
-		if (engine) {
-			// Engine running
-			if (engine.getState() === EngineState.running) {
-				engine.stop();
-			}
-		}
-		clearInterval(accIntervalId);
-		accIntervalId = undefined;
+		if (engine?.getState() === EngineState.running) engine.stop();
 	});
 </script>
 
 <svelte:window
 	onkeydown={(e) => {
-		if (e.key === 's') rpfVisible = !rpfVisible;
-		else if (e.key === 'a') toggleAcc();
-		else if (e.key === 'r') toggleRainbow();
-		else if (e.key === 'b') toggleBouncing();
+		if (e.key === 's') rpsVisible = !rpsVisible;
+		else if (e.key === 'a') accOn = !accOn;
+		else if (e.key === 'r') rainbowOn = !rainbowOn;
+		else if (e.key === 'b') bouncingOn = !bouncingOn;
 	}}
 />
 
@@ -246,9 +220,7 @@
 
 <h1 id="rath">{headerText} rat</h1>
 
-<span class={`rps ${rpfVisible ? '' : 'hidden'} ${accOn ? 'acc' : ''}`}
-	>{((engine?.speed ?? 240) / 360).toFixed(2)} rps</span
->
+<span class={`rps ${rpsVisible ? '' : 'hidden'} ${accOn ? 'acc' : ''}`}>{rps} rps</span>
 
 <Canvas id="cvs" {loading} />
 

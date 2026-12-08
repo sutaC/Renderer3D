@@ -57,13 +57,11 @@
 			clearInterval(fpsIntervalId);
 		};
 
-		engine.addUpdateListener(() => {
-			if (engine) {
-				rotation = engine.shapeController.getRotation();
-				rotation.x = Math.round(rotation.x);
-				rotation.y = Math.round(rotation.y);
-				rotation.z = Math.round(rotation.z);
-			}
+		engine.addUpdateListener((obj) => {
+			rotation = obj.shapeController.getRotation();
+			rotation.x = Math.round(rotation.x);
+			rotation.y = Math.round(rotation.y);
+			rotation.z = Math.round(rotation.z);
 		});
 	});
 

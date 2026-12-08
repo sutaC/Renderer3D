@@ -3,7 +3,7 @@ import { Shape, type ShapeNames } from '#lib/EngineUtils/Shape.ts';
 
 export class ObjectsShowcase extends Engine {
 	// Private
-	private updateListeners: Function[] = [];
+	private updateListeners: ((obj: ObjectsShowcase, dt: number) => unknown)[] = [];
 	private shp: Shape = new Shape();
 
 	// Public
@@ -49,7 +49,7 @@ export class ObjectsShowcase extends Engine {
 
 		// Update listeners
 		for (const listener of this.updateListeners) {
-			listener();
+			listener(this, deltaTime);
 		}
 
 		// Shape reload
@@ -109,7 +109,7 @@ export class ObjectsShowcase extends Engine {
 		}
 	};
 
-	public addUpdateListener(fn: Function): void {
+	public addUpdateListener(fn: (obj: ObjectsShowcase, dt: number) => unknown): void {
 		this.updateListeners.push(fn);
 	}
 }

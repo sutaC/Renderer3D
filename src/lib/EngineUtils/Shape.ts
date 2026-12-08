@@ -182,8 +182,8 @@ export class Shape {
 	}
 
 	/**
-	 * Loads shape from given ulr pointing to `.obj` file
-	 * @param url Ulr pointing to `.obj` file
+	 * Loads shape from given url pointing to `.obj` file
+	 * @param url Url pointing to `.obj` file
 	 * @returns New shape loaded from given url
 	 */
 	public static async loadShape(url: string): Promise<Shape> {
