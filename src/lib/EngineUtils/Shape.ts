@@ -54,6 +54,10 @@ export class Shape {
 	 */
 	public scale: { x: number; y: number; z: number } = { x: 1, y: 1, z: 1 };
 	/**
+	 * Shear of shape
+	 */
+	public shear: { xy: number; xz: number; yx: number; yz: number; zx: number; zy: number } = { xy: 0, xz: 0, yx: 0, yz: 0, zx: 0, zy: 0 };
+	/**
 	 * Size of shape
 	 */
 	public size: number = 100;
