@@ -86,7 +86,7 @@ export class ObjectsShowcase extends Engine {
 		getScale: (): { x: number; y: number; z: number } => {
 			return this.shp.scale;
 		},
-		setShear: (shear: { x: number; y: number; z: number }): void => {
+		setShear: (shear: { xy: number; xz: number; yx: number; yz:number; zx:number; zy:number }): void => {
 			this.shp.shear = shear;
 		},
 		getShear: (): { x: number; y: number; z: number } => {
