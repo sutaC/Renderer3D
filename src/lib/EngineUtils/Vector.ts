@@ -335,7 +335,14 @@ export function matrixTranslaton(translation: Vector): Matrix {
  * @param shear The amounts to shear by in a format: ab moves axis a towards b by a factor of ab
  * @returns Shear matrix
  */
-export function matrixShear(shear: { xy: number; xz: number; yx: number; yz: number; zx: number; zy: number }): Matrix {
+export function matrixShear(shear: {
+	xy: number;
+	xz: number;
+	yx: number;
+	yz: number;
+	zx: number;
+	zy: number;
+}): Matrix {
 	return [
 		[1, shear.xy, shear.xz, 0],
 		[shear.yx, 1, shear.yz, 0],

@@ -12,10 +12,10 @@ export class ObjectsShowcase extends Engine {
 		y: boolean;
 		z: boolean;
 	} = {
-			x: true,
-			y: true,
-			z: true
-		};
+		x: true,
+		y: true,
+		z: true
+	};
 
 	public speed: number = 60;
 
@@ -86,10 +86,24 @@ export class ObjectsShowcase extends Engine {
 		getScale: (): { x: number; y: number; z: number } => {
 			return this.shp.scale;
 		},
-		setShear: (shear: { xy: number; xz: number; yx: number; yz:number; zx:number; zy:number }): void => {
+		setShear: (shear: {
+			xy: number;
+			xz: number;
+			yx: number;
+			yz: number;
+			zx: number;
+			zy: number;
+		}): void => {
 			this.shp.shear = shear;
 		},
-		getShear: (): { x: number; y: number; z: number } => {
+		getShear: (): {
+			xy: number;
+			xz: number;
+			yx: number;
+			yz: number;
+			zx: number;
+			zy: number;
+		} => {
 			return this.shp.shear;
 		},
 		setOrigin: (origin: { x: number; y: number; z: number }): void => {

@@ -56,6 +56,25 @@
 
 		const params = new URLSearchParams(location.search);
 		/**
+		 *
+		 *                       		 @  %#=*      %#**#%
+		 *                              ++#%+#%%%% *+++++****##
+		 *                             %==+%#*%*##*+#=========+*#
+		 *                             %*==%**++*+============+***#
+		 *                             @##++*+=+*+*===+====*===%**#%
+		 *                           %#*====+=+*+==--------=====+*#%
+		 *                          **+=+=-------==--------=====+**#%@
+		 *                         #*+------------=*---==---=====**#%%
+		 *                        ++----------=*===----=====+====**#%%%
+		 *                       ##=----==+#***+===---===========+**%%%
+		 *                      ++----=*###****++=--============++*#@@*++
+		 *                     %+---######*****+++=====*#*+====*++##@%*+++#*
+		 *                    *+=#*####%%@@@@@@@%*+==+######+++=++#%@@%#**%++++
+		 *                    @%#%@@          %#@@%=+@@@@@%%%#++%%%@    @@@%*+++*++***
+		 *                                    %*% #=#   @%%#%@@#%%@          @@@%*+++++#++++++++%*****
+		 *                                @%#%%%%%%*+#+*##%***%**                    @@@@@@@%%##%%*******#%@
+		 *                                %*%#%=*#%%%*%#-***+*%%@
+		 *
 		 * To enable param options:
 		 * - Color: `color=%23ffffff` ('#' must be uri encoded)
 		 * - Speed: `speed=-240`
@@ -65,8 +84,8 @@
 		 * - Header text: `text`
 		 * - Rainbow: `rainbow` (enabled when present)
 		 * - Bouncing: 'bouncing' (enabled when present)
-                 * - Dancing: 'dancing' (enabled when present)
-                 * - Inverted: 'inverted' (enabled when present)
+		 * - Dancing: 'dancing' (enabled when present)
+		 * - Inverted: 'inverted' (enabled when present)
 		 */
 		try {
 			const newSpeed = Number.parseInt(params.get('speed') ?? init.speed.toString());
@@ -92,8 +111,8 @@
 			if (params.has('rps')) rpsVisible = true;
 			if (params.has('rainbow')) rainbowOn = true;
 			if (params.has('bouncing')) bouncingOn = true;
-                        if (params.has('dancing')) dancingOn = true;
-                        if (params.has('inverted')) invertedOn = true;
+			if (params.has('dancing')) dancingOn = true;
+			if (params.has('inverted')) invertedOn = true;
 		}
 
 		// --- engine ---
@@ -106,7 +125,7 @@
 			eng.shapeController.setSize(resolution.width / 4);
 			eng.shapeController.setColor(init.color);
 			eng.shapeController.setOrigin({ x: 0, y: -0.5, z: 10 });
-                        if (invertedOn) eng.shapeController.setScale({x:-1,y:1,z:1});
+			if (invertedOn) eng.shapeController.setScale({ x: -1, y: 1, z: 1 });
 			eng.run();
 			loading = false;
 		};
@@ -132,16 +151,17 @@
 			let x = 1.0 - Math.sin(timerBounceAndDance) / 4.0;
 			let y = Math.sin(timerBounceAndDance) / 2.0 + 1.0;
 			let z = x;
+			if (invertedOn) x *= -1;
 			obj.shapeController.setScale({ x, y, z });
 		});
 
-                // Dancing
-                engine.addUpdateListener((obj,dt) => {
-                        if(!dancingOn) return;
-                        if(!bouncingOn) timerBounceAndDance += dt*bounceAndDanceRate;
-                        let yx = Math.sin((timerBounceAndDance+0.5)/2.0)/1.5;
-                        obj.shapeController.setShear({xy:0,xz:0,yz:0,yx,zx:0,zy:0});
-                 });
+		// Dancing
+		engine.addUpdateListener((obj, dt) => {
+			if (!dancingOn) return;
+			if (!bouncingOn) timerBounceAndDance += dt * bounceAndDanceRate;
+			let yx = Math.sin((timerBounceAndDance + 0.5) / 2.0) / 1.5;
+			obj.shapeController.setShear({ xy: 0, xz: 0, yz: 0, yx, zx: 0, zy: 0 });
+		});
 
 		// Acceleration
 		const accRate = 1;
@@ -224,9 +244,19 @@
 	onkeydown={(e) => {
 		if (e.key === 's') rpsVisible = !rpsVisible;
 		else if (e.key === 'a') accOn = !accOn;
-		else if (e.key === 'r') rainbowOn = !rainbowOn;
-		else if (e.key === 'b') bouncingOn = !bouncingOn;
-                else if (e.key === 'd') dancingOn = !dancingOn;
+		else if (e.key === 'r') {
+			rainbowOn = !rainbowOn;
+			if (rainbowOn) engine?.shapeController.setColor('#44ccff');
+			else engine?.shapeController.setColor('#664445');
+		} else if (e.key === 'b') bouncingOn = !bouncingOn;
+		else if (e.key === 'd') dancingOn = !dancingOn;
+		else if (e.key === 'i') {
+			invertedOn = !invertedOn;
+			if (!engine) return;
+			const s = engine.shapeController.getScale();
+			s.x = Math.abs(s.x) * (invertedOn ? -1 : 1);
+			engine.shapeController.setScale(s);
+		}
 	}}
 />
 
