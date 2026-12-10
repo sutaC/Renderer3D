@@ -10,6 +10,8 @@
 	let accOn: boolean = false;
 	let rainbowOn: boolean = false;
 	let bouncingOn: boolean = false;
+	let dancingOn: boolean = false;
+	let invertedOn: boolean = false;
 	let headerText: string = 'Horizontally spinning';
 	let rps: string = (240 / 360).toFixed(2);
 
@@ -63,6 +65,8 @@
 		 * - Header text: `text`
 		 * - Rainbow: `rainbow` (enabled when present)
 		 * - Bouncing: 'bouncing' (enabled when present)
+                 * - Dancing: 'dancing' (enabled when present)
+                 * - Inverted: 'inverted' (enabled when present)
 		 */
 		try {
 			const newSpeed = Number.parseInt(params.get('speed') ?? init.speed.toString());
@@ -88,6 +92,8 @@
 			if (params.has('rps')) rpsVisible = true;
 			if (params.has('rainbow')) rainbowOn = true;
 			if (params.has('bouncing')) bouncingOn = true;
+                        if (params.has('dancing')) dancingOn = true;
+                        if (params.has('inverted')) invertedOn = true;
 		}
 
 		// --- engine ---
@@ -100,6 +106,7 @@
 			eng.shapeController.setSize(resolution.width / 4);
 			eng.shapeController.setColor(init.color);
 			eng.shapeController.setOrigin({ x: 0, y: -0.5, z: 10 });
+                        if (invertedOn) eng.shapeController.setScale({x:-1,y:1,z:1});
 			eng.run();
 			loading = false;
 		};
@@ -117,16 +124,24 @@
 		});
 
 		// Bouncing
-		let timerBounce = 0;
-		const bounceRate = 12;
+		let timerBounceAndDance = 0;
+		const bounceAndDanceRate = 12;
 		engine.addUpdateListener((obj, dt) => {
 			if (!bouncingOn) return;
-			timerBounce += dt * bounceRate;
-			let x = 1.0 - Math.sin(timerBounce) / 4.0;
-			let y = Math.sin(timerBounce) / 2.0 + 1.0;
+			timerBounceAndDance += dt * bounceAndDanceRate;
+			let x = 1.0 - Math.sin(timerBounceAndDance) / 4.0;
+			let y = Math.sin(timerBounceAndDance) / 2.0 + 1.0;
 			let z = x;
 			obj.shapeController.setScale({ x, y, z });
 		});
+
+                // Dancing
+                engine.addUpdateListener((obj,dt) => {
+                        if(!dancingOn) return;
+                        if(!bouncingOn) timerBounceAndDance += dt*bounceAndDanceRate;
+                        let yx = Math.sin((timerBounceAndDance+0.5)/2.0)/1.5;
+                        obj.shapeController.setShear({xy:0,xz:0,yz:0,yx,zx:0,zy:0});
+                 });
 
 		// Acceleration
 		const accRate = 1;
@@ -211,6 +226,7 @@
 		else if (e.key === 'a') accOn = !accOn;
 		else if (e.key === 'r') rainbowOn = !rainbowOn;
 		else if (e.key === 'b') bouncingOn = !bouncingOn;
+                else if (e.key === 'd') dancingOn = !dancingOn;
 	}}
 />
 

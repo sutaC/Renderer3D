@@ -200,6 +200,8 @@ export class Renderer {
 			vec.matrixScale(vec.vector(shape.scale.x, shape.scale.y, shape.scale.z))
 		);
 
+		worldMatrix = vec.matrixMatrixMultiply(worldMatrix, vec.matrixShear(shape.shear));
+
 		//Rotation
 		worldMatrix = vec.matrixMatrixMultiply(worldMatrix, vec.matrixRotation(shape.rotation.x, 'x'));
 		worldMatrix = vec.matrixMatrixMultiply(worldMatrix, vec.matrixRotation(shape.rotation.y, 'y'));
