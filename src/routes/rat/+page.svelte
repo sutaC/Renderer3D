@@ -51,7 +51,8 @@
 		const init = {
 			speed: 240,
 			color: '#664445',
-			axis: { x: false, y: true, z: false }
+			axis: { x: false, y: true, z: false },
+			xmas: false
 		};
 
 		const params = new URLSearchParams(location.search);
@@ -113,6 +114,7 @@
 			if (params.has('bouncing')) bouncingOn = true;
 			if (params.has('dancing')) dancingOn = true;
 			if (params.has('inverted')) invertedOn = true;
+			if (params.has('xmas')) init.xmas = true;
 		}
 
 		// --- engine ---
@@ -121,7 +123,7 @@
 		engine.speed = init.speed;
 
 		engine.onready = async (eng) => {
-			await eng.shapeController.loadType('rat');
+			await eng.shapeController.loadType(init.xmas ? 'rat-xmas' : 'rat');
 			eng.shapeController.setSize(resolution.width / 4);
 			eng.shapeController.setColor(init.color);
 			eng.shapeController.setOrigin({ x: 0, y: -0.5, z: 10 });

@@ -30,7 +30,15 @@ export type Triangle = [a: Vector, b: Vector, c: Vector];
 /**
  * Names of shapes stored in JSON files
  */
-export type ShapeNames = 'cube' | 'prism' | 'piramid' | 'cup' | 'diamond' | 'teapot' | 'rat';
+export type ShapeNames =
+	| 'cube'
+	| 'prism'
+	| 'piramid'
+	| 'cup'
+	| 'diamond'
+	| 'teapot'
+	| 'rat'
+	| 'rat-xmas';
 
 /**
  * Shape class defining shapes understandable by the renderer
